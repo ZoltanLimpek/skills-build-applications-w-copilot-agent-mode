@@ -34,6 +34,14 @@ export async function createActivity(_input: unknown) {
   if (!user || !team) {
     throw Object.assign(new Error('User or team not found'), { status: 404 });
   }
+  const userTeamId = user.team?.toString();
+  const teamIdForUser = team._id.toString();
+  const teamContainsUser = team.members.some(
+    (memberId) => memberId.toString() === user._id.toString(),
+  );
+  if (userTeamId !== teamIdForUser || !teamContainsUser) {
+    throw Object.assign(new Error('User is not a member of the selected team'), { status: 400 });
+  }
 
   const activity = await Activity.create({
     user: user._id,
@@ -77,6 +85,10 @@ export async function createTeam(_input: unknown) {
     mascot: mascot.trim(),
     members: memberIds,
   });
+  await Team.updateMany(
+    { _id: { $ne: team._id } },
+    { $pull: { members: { $in: memberIds } } },
+  );
   await User.updateMany(
     { _id: { $in: memberIds } },
     { $set: { team: team._id } },
