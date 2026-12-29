@@ -66,7 +66,7 @@ export async function seed() {
     );
     await Workout.updateOne(
       { title: 'Intervals' },
-      { $set: { title: 'Intervals', focus: 'endurance', minutes: 30, difficulty: 'moderate' } },
+      { $set: { title: 'Intervals', focus: 'endurance', minutes: 30, difficulty: 'easy' } },
       { upsert: true },
     );
     await Workout.updateOne(
