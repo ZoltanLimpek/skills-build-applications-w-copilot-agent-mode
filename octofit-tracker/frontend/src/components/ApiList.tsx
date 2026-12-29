@@ -1,11 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props<T> = {
   title: string;
   description: string;
-  path: string;
-  collection: string;
+  loadItems: () => Promise<T[]>;
   emptyText: string;
   renderItem: (item: T) => ReactNode;
 };
@@ -15,16 +13,15 @@ type State<T> =
   | { status: 'error' }
   | { status: 'success'; items: T[] };
 
-export function ApiList<T>({ title, description, path, collection, emptyText, renderItem }: Props<T>) {
+export function ApiList<T>({ title, description, loadItems, emptyText, renderItem }: Props<T>) {
   const [state, setState] = useState<State<T>>({ status: 'loading' });
 
   useEffect(() => {
     let active = true;
     setState({ status: 'loading' });
-    getJson<Record<string, T[]>>(path)
-      .then((response) => {
-        const items = response[collection];
-        if (!Array.isArray(items)) throw new Error(`Invalid ${collection} response`);
+    loadItems()
+      .then((items) => {
+        if (!Array.isArray(items)) throw new Error('Invalid list response');
         if (active) setState({ status: 'success', items });
       })
       .catch(() => {
@@ -34,7 +31,7 @@ export function ApiList<T>({ title, description, path, collection, emptyText, re
     return () => {
       active = false;
     };
-  }, [collection, path]);
+  }, [loadItems]);
 
   return (
     <section className="card h-100">

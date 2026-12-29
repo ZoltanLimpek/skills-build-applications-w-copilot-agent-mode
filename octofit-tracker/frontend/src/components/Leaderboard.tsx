@@ -1,14 +1,18 @@
+import { getJson } from '../api/client.js';
 import { ApiList } from './ApiList.js';
 
 type Entry = { teamName: string; totalPoints: number; rank: number };
+
+function loadLeaderboard() {
+  return getJson<{ leaderboard: Entry[] }>('/api/leaderboard').then(({ leaderboard }) => leaderboard);
+}
 
 export default function Leaderboard() {
   return (
     <ApiList<Entry>
       title="Leaderboard"
       description="Compare team point totals."
-      path="/api/leaderboard"
-      collection="leaderboard"
+      loadItems={loadLeaderboard}
       emptyText="No leaderboard scores yet."
       renderItem={(entry) => <>#{entry.rank} {entry.teamName}: {entry.totalPoints} points</>}
     />
