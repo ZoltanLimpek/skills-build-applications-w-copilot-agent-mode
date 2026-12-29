@@ -76,7 +76,7 @@ export async function seed() {
     );
     await Workout.updateOne(
       { title: 'Mobility Flow' },
-      { $set: { title: 'Mobility Flow', focus: 'mobility', minutes: 20, difficulty: 'easy' } },
+      { $set: { title: 'Mobility Flow', focus: 'mobility', minutes: 20, difficulty: 'moderate' } },
       { upsert: true },
     );
   } finally {
